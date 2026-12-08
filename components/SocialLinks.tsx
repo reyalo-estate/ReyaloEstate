@@ -9,7 +9,7 @@ const items = [
   { label: "Instagram", href: SOCIAL_LINKS.instagram, Icon: FaInstagram },
   { label: "Facebook", href: SOCIAL_LINKS.facebook, Icon: FaFacebookF },
   { label: "X (Twitter)", href: SOCIAL_LINKS.x, Icon: FaXTwitter },
-  { label: "LinkedIn", href: SOCIAL_LINKS.linkedin, Icon: FaLinkedinIn },
+  // { label: "LinkedIn", href: SOCIAL_LINKS.linkedin, Icon: FaLinkedinIn },
 ];
 
 export function SocialLinks({ tone = "dark", className = "" }: { tone?: "dark" | "light"; className?: string }) {

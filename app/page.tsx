@@ -1,10 +1,9 @@
 ﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   ArrowRight,
-  Bath,
-  BedDouble,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -12,7 +11,6 @@ import {
   Heart,
   Images,
   MapPin,
-  Ruler,
   Search,
   ShieldCheck,
   X,
@@ -25,6 +23,9 @@ import { COMPANY_CALL_LINK, propertyWhatsappLink } from "@/lib/contact";
 import { MobileTabBar } from "@/components/MobileTabBar";
 import { SocialLinks } from "@/components/SocialLinks";
 import { useSiteContent } from "@/components/SiteContentProvider";
+import { PropertyFacts, PropertySpecInputs } from "@/components/PropertySpecs";
+import { demoProperties } from "@/lib/demo-properties";
+import { propertyTypes, type PropertySpecs } from "@/lib/property-specs";
 import { AnimatePresence, motion } from "framer-motion";
 import { ParallaxBackground, Reveal, Stagger, StaggerItem, fadeUp } from "@/components/motion";
 
@@ -37,6 +38,7 @@ type Listing = {
   priceLabel: string;
   beds?: number;
   baths?: number;
+  specs?: PropertySpecs;
   area: string;
   type: string;
   listingType?: "sell" | "rent";
@@ -88,6 +90,7 @@ const sampleListings: Listing[] = [
     price: 2450000,
     priceLabel: "₹24.5 Lakh",
     area: "1,800 sq ft",
+    specs: demoProperties.find((property) => property.referenceCode === "RE-1021"),
     type: "Plot",
     tag: "Verified location",
     image:
@@ -131,6 +134,7 @@ const sampleListings: Listing[] = [
     price: 45000,
     priceLabel: "₹45,000 / mo",
     area: "920 sq ft",
+    specs: demoProperties.find((property) => property.referenceCode === "RE-0962"),
     type: "Commercial",
     tag: "High visibility",
     image:
@@ -161,6 +165,7 @@ function normalizeProperty(property: Record<string, any>): Listing {
     priceLabel: formatPrice(property.expectedPrice, property.listingType),
     beds: property.bedrooms,
     baths: property.bathrooms,
+    specs: property,
     area: property.size,
     type: type.includes("House") ? "House" : type.includes("Flat") || type.includes("Apartment") ? "Apartment" : type.includes("Plot") || type.includes("Land") ? "Plot" : type.includes("Commercial") || type.includes("Shop") || type.includes("Office") ? "Commercial" : type,
     listingType: property.listingType,
@@ -254,9 +259,7 @@ function PropertyCard({
           {item.location}, {item.city}
         </p>
         <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-stone-100 pt-3 text-[9px] text-slate-600">
-          {item.beds && <span className="flex items-center gap-1.5"><BedDouble size={14} />{item.beds} beds</span>}
-          {item.baths && <span className="flex items-center gap-1.5"><Bath size={14} />{item.baths} baths</span>}
-          <span className="flex items-center gap-1.5"><Ruler size={14} />{item.area}</span>
+          <PropertyFacts type={item.type} size={item.area} specs={item.specs ?? { bedrooms: item.beds, bathrooms: item.baths }} title={item.title} />
         </div>
       </div>
     </motion.article>
@@ -321,6 +324,7 @@ export default function Home() {
   const [visitListing, setVisitListing] = useState<Listing | null>(null);
   const [visitSubmitted, setVisitSubmitted] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
+  const [ownerPropertyType, setOwnerPropertyType] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [formError, setFormError] = useState("");
   const [formBusy, setFormBusy] = useState(false);
@@ -451,13 +455,16 @@ export default function Home() {
           <a className="text-sm text-white/90 transition hover:text-gold-light" href="#sell" onClick={() => setFormOpen(true)}>Sell</a>
           <a className="text-sm text-white/90 transition hover:text-gold-light" href="#about">Our story</a>
         </nav>
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-3 xl:gap-5">
           <a className="hidden items-center gap-2 text-xs font-semibold text-white lg:inline-flex" href={`tel:${content.contactPhone}`}>
             <FaPhoneAlt className="text-gold-light" aria-hidden="true" /> {content.contactPhone}
           </a>
           <button className={`${pillButton} bg-gradient-to-r from-gold-light to-gold px-4 py-2.5 text-xs text-deep shadow-glow hover:brightness-110 sm:px-5 sm:py-3`} onClick={() => setFormOpen(true)}>
             List your property <ArrowRight size={15} />
           </button>
+          <Link className={`${pillButton} hidden whitespace-nowrap border border-gold-light/60 px-4 py-3 text-xs text-gold-light hover:bg-white/10 md:inline-flex`} href="/admin">
+            Admin Panel
+          </Link>
         </div>
       </header>
 
@@ -774,12 +781,11 @@ export default function Home() {
               <p className="mt-5 font-display text-xl font-bold text-forest">{selected.priceLabel}</p>
               <h2 className="mt-1 font-serif text-3xl font-semibold leading-tight text-ink">{selected.title}</h2>
               <p className="mt-2 flex items-center gap-1.5 text-xs text-muted"><MapPin size={15} className="text-gold" />{selected.location}, {selected.city}</p>
-              <p className="mt-6 text-xs leading-6 text-muted">A thoughtfully chosen {selected.type.toLowerCase()} with room to make it your own. Get in touch with our local team to arrange a visit or ask us anything.</p>
-              <div className="mt-5 flex flex-wrap gap-4 border-t border-stone-200 pt-4 text-[10px] text-slate-600">
-                {selected.beds && <span className="flex items-center gap-1.5"><BedDouble size={15} />{selected.beds} beds</span>}
-                {selected.baths && <span className="flex items-center gap-1.5"><Bath size={15} />{selected.baths} baths</span>}
-                <span className="flex items-center gap-1.5"><Ruler size={15} />{selected.area}</span>
+              <div className="mt-5 border-t border-stone-200 pt-4">
+                <h3 className="mb-3 text-sm font-semibold text-forest">Property details</h3>
+                <PropertyFacts type={selected.type} size={selected.area} specs={selected.specs ?? { bedrooms: selected.beds, bathrooms: selected.baths }} title={selected.title} detailed />
               </div>
+              {selected.description && <p className="mt-4 whitespace-pre-line text-xs leading-6 text-muted">{selected.description}</p>}
               <div className="mt-6 flex flex-wrap gap-2">
                 <a className={`${greenButton} flex-1`} href={COMPANY_CALL_LINK}>Call now <ArrowRight size={15} /></a>
                 <a className={`${pillButton} border border-stone-200 px-4 py-3 text-xs text-forest hover:bg-emerald-50 hover:shadow-glow`} href={propertyWhatsappLink({ title: selected.title, ref: selected.ref || (selected.id.startsWith("RE-") ? selected.id : undefined), listingType: selected.listingType || (selected.priceLabel.includes("/ mo") ? "rent" : "sell"), type: selected.type, location: selected.location, city: selected.city, priceLabel: selected.priceLabel, size: selected.area, beds: selected.beds, baths: selected.baths, amenities: selected.amenities, description: selected.description, lang })} target="_blank" rel="noreferrer">WhatsApp</a>
@@ -793,7 +799,7 @@ export default function Home() {
       })()}</AnimatePresence>
 
       <AnimatePresence>{formOpen && (
-        <ModalShell onClose={() => setFormOpen(false)}>
+        <ModalShell onClose={() => { setFormOpen(false); setOwnerPropertyType(""); }}>
           <div className="p-6 pt-14 sm:p-9 sm:pt-14">
             {submitted ? (
               <div className="py-5">
@@ -802,7 +808,7 @@ export default function Home() {
                 <h2 className="mt-4 font-serif text-4xl text-forest">We’ll take it<br /><em>from here.</em></h2>
                 <p className="mt-4 text-xs leading-6 text-muted">Your property has been submitted for review. Our team will contact you after checking the details.</p>
                 {submissionReference && <p className="mt-3 rounded-xl bg-emerald-50 p-3 text-xs font-semibold text-forest">Reference: {submissionReference}</p>}
-                <button className={`${greenButton} mt-6`} onClick={() => setFormOpen(false)}>Back to Reyalo <ArrowRight size={15} /></button>
+                <button className={`${greenButton} mt-6`} onClick={() => { setFormOpen(false); setOwnerPropertyType(""); }}>Back to Reyalo <ArrowRight size={15} /></button>
               </div>
             ) : (
               <>
@@ -812,14 +818,16 @@ export default function Home() {
                 <form className="space-y-3" onSubmit={submitOwnerListing}>
                   <Field label="What would you like to do?"><select className={inputStyle} name="listingType" required defaultValue=""><option value="" disabled>Select one</option><option value="sell">Sell my property</option><option value="rent">Rent my property</option></select></Field>
                   <div className="grid grid-cols-2 gap-3">
-                    <Field label="Property type"><select className={inputStyle} name="propertyType" required defaultValue=""><option value="" disabled>Choose type</option><option value="House / Villa">House / Villa</option><option value="Flat / Apartment">Flat / Apartment</option><option value="Plot / Land">Plot / Land</option><option value="Commercial space">Commercial space</option></select></Field>
+                    <Field label="Property type"><select className={inputStyle} name="propertyType" required value={ownerPropertyType} onChange={(event) => setOwnerPropertyType(event.target.value)}><option value="" disabled>Choose type</option>{propertyTypes.map((type) => <option key={type}>{type}</option>)}</select></Field>
                     <Field label="City"><select className={inputStyle} name="city" required defaultValue=""><option value="" disabled>Choose city</option>{cities.slice(1).map((name) => <option key={name} value={name}>{name}</option>)}</select></Field>
                   </div>
                   <Field label="Area or locality"><input className={inputStyle} name="locality" required placeholder="e.g. Assi, Varanasi" /></Field>
                   <div className="grid grid-cols-2 gap-3">
                     <Field label="Expected price (₹)"><input className={inputStyle} name="expectedPrice" required type="number" min="1" placeholder="e.g. 8500000" /></Field>
-                    <Field label="Property size"><input className={inputStyle} name="size" required placeholder="e.g. 1,500 sq ft" /></Field>
+                    <Field label="Area (sq ft)"><input className={inputStyle} name="size" required maxLength={40} placeholder="e.g. 1,500 sq ft" /></Field>
                   </div>
+                  {ownerPropertyType && <div className="grid grid-cols-2 gap-3"><PropertySpecInputs type={ownerPropertyType} inputClass={inputStyle} /></div>}
+                  <Field label="Description (optional)"><textarea className={inputStyle} name="description" rows={2} maxLength={3000} /></Field>
                   <Field label="Photos & videos (optional)">
                     <MediaPicker
                       photos={ownerPhotos}
@@ -876,7 +884,7 @@ export default function Home() {
           </div>
         </ModalShell>
       )}</AnimatePresence>
-      <MobileTabBar onSell={() => setFormOpen(true)} storyHref="#about" />
+      <MobileTabBar onSell={() => setFormOpen(true)} />
       <FloatingContact />
     </main>
   );

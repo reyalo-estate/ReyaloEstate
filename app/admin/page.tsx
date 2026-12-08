@@ -25,6 +25,8 @@ import {
 } from "lucide-react";
 import { MediaPicker } from "@/components/MediaPicker";
 import { SiteControls } from "@/components/LanguageProvider";
+import { PropertySpecInputs } from "@/components/PropertySpecs";
+import { propertyTypes } from "@/lib/property-specs";
 
 type AdminUser = { id: string; name: string; email: string; role: "admin" | "employee" };
 type Tab = "overview" | "properties" | "leads" | "visits" | "team" | "deals" | "content";
@@ -121,8 +123,11 @@ export default function AdminPage() {
       await action();
       setNotice(message);
       await loadTab();
+      return null;
     } catch (actionError) {
-      setError(actionError instanceof Error ? actionError.message : "The action could not be completed.");
+      const message = actionError instanceof Error ? actionError.message : "The action could not be completed.";
+      setError(message);
+      return message;
     } finally {
       setSaving(false);
     }
@@ -230,12 +235,43 @@ function Overview({ data, onSelect }: { data: Item; onSelect: (tab: Tab) => void
   </>;
 }
 
-function Properties({ items, busy, onUpdate }: { items: Item[]; busy: boolean; onUpdate: (id: string, updates: Item) => void }) {
+const propertyInput = "h-10 w-full rounded-xl border border-stone-200 bg-white px-3 text-xs font-normal text-ink outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100";
+
+function PropertySpecEditor({ item, busy, onSave }: { item: Item; busy: boolean; onSave: (updates: Item) => Promise<string | null> }) {
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    const values = new FormData(event.currentTarget);
+    const updates = Object.fromEntries(Array.from(values, ([name, value]) => [name, value === "" && name !== "description" ? null : value]));
+    setError(await onSave(updates));
+  }
+
+  return (
+    <form onSubmit={submit} className="mt-4 rounded-2xl border border-stone-200 p-4">
+      <h4 className="mb-3 text-sm font-semibold text-forest">Edit property details</h4>
+      <fieldset disabled={busy} className="grid gap-3 sm:grid-cols-2">
+        <TextField label="Area (sq ft)" name="size" required maxLength={40} defaultValue={item.size} />
+        <PropertySpecInputs type={item.propertyType} inputClass={propertyInput} specs={item} />
+        <label className="block text-xs font-semibold text-forest sm:col-span-2">
+          <span className="mb-1.5 block">Description</span>
+          <textarea name="description" className={`${propertyInput} h-auto py-2`} rows={3} maxLength={3000} defaultValue={item.description} />
+        </label>
+        <button className="justify-self-start rounded-full bg-forest px-4 py-2 text-xs text-white disabled:opacity-60" type="submit">Save details</button>
+      </fieldset>
+      {error && <p role="alert" className="mt-2 text-xs text-rose-700">{error}</p>}
+    </form>
+  );
+}
+
+function Properties({ items, busy, onUpdate }: { items: Item[]; busy: boolean; onUpdate: (id: string, updates: Item) => Promise<string | null> }) {
   const [status, setStatus] = useState("pending");
   const [search, setSearch] = useState("");
   const [cityFilter, setCityFilter] = useState("all");
   const [purposeFilter, setPurposeFilter] = useState("all");
   const [propertyFormOpen, setPropertyFormOpen] = useState(false);
+  const [newPropertyType, setNewPropertyType] = useState("");
   const [inspectItem, setInspectItem] = useState<Item | null>(null);
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -307,7 +343,29 @@ function Properties({ items, busy, onUpdate }: { items: Item[]; busy: boolean; o
         </div>
       </div>
 
-      {propertyFormOpen && <form className="mb-5 grid gap-3 rounded-2xl bg-emerald-50 p-4 sm:grid-cols-2 lg:grid-cols-3" onSubmit={createProperty}><TextField label="Title" name="title" required/><SelectField label="Purpose" name="listingType"><option value="sell">Sell</option><option value="rent">Rent</option></SelectField><TextField label="Property type" name="propertyType" required placeholder="House / Villa"/><SelectField label="City" name="city"><option>Ghazipur</option><option>Varanasi</option><option>Lucknow</option></SelectField><TextField label="Locality" name="locality" required/><TextField label="Price" name="expectedPrice" type="number" required/><TextField label="Size" name="size" required/><TextField label="Owner name" name="ownerName" required/><TextField label="Owner phone" name="ownerPhone" required/><TextField label="Owner email (optional)" name="ownerEmail" type="email" placeholder="owner@example.com"/><div className="sm:col-span-2 lg:col-span-3"><MediaPicker photos={photos} videos={videos} onPhotosChange={setPhotos} onVideosChange={setVideos} /></div><button disabled={saving} className="rounded-full bg-forest px-4 py-2 text-xs text-white disabled:opacity-60">{saving ? "Saving..." : "Save property"}</button>{formError && <p className="text-xs text-rose-700 sm:col-span-2 lg:col-span-3">{formError}</p>}</form>}
+      {propertyFormOpen && (
+        <form className="mb-5 grid gap-3 rounded-2xl bg-emerald-50 p-4 sm:grid-cols-2 lg:grid-cols-3" onSubmit={createProperty}>
+          <TextField label="Title" name="title" required />
+          <SelectField label="Purpose" name="listingType"><option value="sell">Sell</option><option value="rent">Rent</option></SelectField>
+          <TextField label="Property type" name="propertyType" list="admin-property-types" required value={newPropertyType} onChange={(event) => setNewPropertyType(event.target.value)} />
+          <datalist id="admin-property-types">{propertyTypes.map((type) => <option key={type} value={type} />)}</datalist>
+          <SelectField label="City" name="city"><option>Ghazipur</option><option>Varanasi</option><option>Lucknow</option></SelectField>
+          <TextField label="Locality" name="locality" required />
+          <TextField label="Price" name="expectedPrice" type="number" required />
+          <TextField label="Area (sq ft)" name="size" required maxLength={40} placeholder="e.g. 1,500 sq ft" />
+          <PropertySpecInputs type={newPropertyType} inputClass={propertyInput} />
+          <TextField label="Owner name" name="ownerName" required />
+          <TextField label="Owner phone" name="ownerPhone" required />
+          <TextField label="Owner email (optional)" name="ownerEmail" type="email" placeholder="owner@example.com" />
+          <label className="block text-xs font-semibold text-forest sm:col-span-2 lg:col-span-3">
+            <span className="mb-1.5 block">Description (optional)</span>
+            <textarea name="description" className={`${propertyInput} h-auto py-2`} rows={3} maxLength={3000} />
+          </label>
+          <div className="sm:col-span-2 lg:col-span-3"><MediaPicker photos={photos} videos={videos} onPhotosChange={setPhotos} onVideosChange={setVideos} /></div>
+          <button disabled={saving} className="rounded-full bg-forest px-4 py-2 text-xs text-white disabled:opacity-60">{saving ? "Saving..." : "Save property"}</button>
+          {formError && <p className="text-xs text-rose-700 sm:col-span-2 lg:col-span-3">{formError}</p>}
+        </form>
+      )}
 
       <div className="overflow-x-auto"><table className="w-full min-w-[860px] text-left text-xs"><thead className="text-[9px] uppercase tracking-wider text-slate-400"><tr><th className="pb-3">Property</th><th className="pb-3">Owner</th><th className="pb-3">Price &amp; Size</th><th className="pb-3">Status</th><th className="pb-3">Actions</th></tr></thead><tbody className="divide-y divide-stone-100">{visible.map((item) => <tr key={item._id} className="hover:bg-stone-50/70"><td className="py-3 pr-4"><div className="flex items-center gap-3">{item.images?.[0]?.url ? <img src={item.images[0].url} alt="" className="h-12 w-14 shrink-0 rounded-xl object-cover bg-emerald-50"/> : <div className="grid h-12 w-14 shrink-0 place-items-center rounded-xl bg-emerald-50 text-forest"><Building2 size={18}/></div>}<div><strong className="block text-ink">{item.title}</strong><small className="text-muted">{item.locality}, {item.city} · <span className="uppercase">{item.listingType}</span> · {item.referenceCode}</small><div className="mt-1 flex items-center gap-2 text-[10px] text-slate-500"><span className="inline-flex items-center gap-1"><Images size={11}/>{item.images?.length || 0}</span>{(item.videos?.length || 0) > 0 && <span className="inline-flex items-center gap-1 text-forest"><Film size={11}/>{item.videos.length} video</span>}{item.featured && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[9px] font-semibold text-amber-800">Featured</span>}</div></div></div></td><td className="py-3 pr-4"><strong className="block font-medium text-ink">{item.ownerName}</strong><a href={`tel:${item.ownerPhone}`} className="mt-1 inline-flex items-center gap-1 text-[11px] text-forest hover:underline"><Phone size={11}/>{item.ownerPhone}</a>{item.ownerEmail && <small className="mt-0.5 block text-[10px] text-muted">{item.ownerEmail}</small>}</td><td className="py-3 pr-4"><strong className="block text-ink">{money(item.expectedPrice)}</strong><small className="text-muted">{item.size}</small></td><td className="py-3 pr-4"><select aria-label={`Change status for ${item.title}`} className="rounded-full border border-stone-200 bg-white px-3 py-2 text-[10px] font-medium capitalize text-ink outline-none focus:border-emerald-500" value={item.status} disabled={busy} onChange={(event) => onUpdate(item._id, { status: event.target.value })}>{["pending", "approved", "rejected", "archived"].map((state) => <option key={state} value={state}>{state}</option>)}</select></td><td className="py-3"><div className="flex flex-wrap items-center gap-2"><button type="button" onClick={() => setInspectItem(item)} className="inline-flex items-center gap-1 rounded-full border border-stone-200 bg-white px-3 py-2 text-[10px] font-medium text-slate-700 hover:bg-stone-50"><Eye size={12}/> Details</button>{item.status !== "approved" && <button disabled={busy} onClick={() => onUpdate(item._id, { status: "approved" })} className="rounded-full bg-emerald-100 px-3 py-2 text-[10px] font-semibold text-emerald-800">Approve</button>}{item.status === "pending" && <button disabled={busy} onClick={() => onUpdate(item._id, { status: "rejected" })} className="rounded-full bg-rose-50 px-3 py-2 text-[10px] font-semibold text-rose-700">Reject</button>}{item.status === "approved" && <button disabled={busy} onClick={() => onUpdate(item._id, { featured: !item.featured })} className="rounded-full bg-stone-100 px-3 py-2 text-[10px] font-medium text-slate-700">{item.featured ? "Unfeature" : "Feature"}</button>}</div></td></tr>)}</tbody></table>{!visible.length && <p className="py-8 text-center text-xs text-muted">No matching {status === "all" ? "" : status} properties.</p>}</div>
     </Panel>
@@ -325,7 +383,7 @@ function Properties({ items, busy, onUpdate }: { items: Item[]; busy: boolean; o
             <div><span className="text-[10px] text-muted">Phone</span><p><a href={`tel:${inspectItem.ownerPhone}`} className="font-semibold text-forest hover:underline">{inspectItem.ownerPhone}</a></p></div>
             <div><span className="text-[10px] text-muted">Email</span><p className="truncate font-semibold text-ink">{inspectItem.ownerEmail || "—"}</p></div>
           </div>
-          {inspectItem.description && <p className="mt-4 text-xs leading-6 text-slate-600">{inspectItem.description}</p>}
+          <PropertySpecEditor key={inspectItem._id} item={inspectItem} busy={busy} onSave={(updates) => onUpdate(inspectItem._id, updates)} />
           {(inspectItem.images?.length > 0 || inspectItem.videos?.length > 0) && (
             <div className="mt-4 space-y-3">
               {inspectItem.images?.length > 0 && (

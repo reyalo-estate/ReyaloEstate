@@ -7,9 +7,11 @@ import { cleanupUploadedMedia, processPropertyMediaForm, type UploadedPropertyMe
 import { referenceCode } from "@/lib/refs";
 import { checkSameOrigin } from "@/lib/security";
 import { Property } from "@/models/Property";
+import { propertySpecShape } from "@/lib/property-spec-schema";
 import { z } from "zod";
 
 const createSchema = z.object({
+  ...propertySpecShape,
   title: z.string().trim().min(4).max(100),
   listingType: z.enum(["sell", "rent"]),
   propertyType: z.string().trim().min(2).max(60),

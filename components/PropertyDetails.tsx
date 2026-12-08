@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Reveal, container, fadeUp } from "@/components/motion";
-import { ArrowLeft, ArrowRight, Bath, BedDouble, Check, ChevronLeft, ChevronRight, Film, LoaderCircle, MapPin, Phone, Play, Ruler, Share2, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Film, LoaderCircle, MapPin, Phone, Play, Share2, ShieldCheck } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -13,6 +13,7 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { COMPANY_CALL_LINK, COMPANY_PHONE_LABEL, propertyWhatsappLink } from "@/lib/contact";
 import { demoProperties, type PropertyRecord } from "@/lib/demo-properties";
 import { formatPrice } from "@/lib/format-price";
+import { PropertyFacts } from "@/components/PropertySpecs";
 
 const FALLBACK_IMAGE = "/images/house-corner.webp";
 type LoadState = "loading" | "ready" | "missing";
@@ -26,6 +27,7 @@ function SimilarCard({ item }: { item: PropertyRecord }) {
         <p className="font-display text-base font-bold text-forest">{formatPrice(item.expectedPrice, rent)}</p>
         <h3 className="mt-1 font-serif text-lg font-semibold leading-tight text-ink">{item.title}</h3>
         <p className="mt-1.5 flex items-center gap-1.5 text-[10px] text-muted"><MapPin className="text-gold" size={13} />{item.locality}, {item.city}</p>
+        <div className="mt-3"><PropertyFacts type={item.propertyType} size={item.size} specs={item} title={item.title} /></div>
       </div>
     </Link>
   );
@@ -96,7 +98,7 @@ export function PropertyDetails({ id }: { id: string }) {
 
   const contactInfo = property && {
     title: property.title, ref: property.referenceCode, listingType: property.listingType, type: property.propertyType,
-    location: property.locality, city: property.city, priceLabel, size: property.size, beds: property.bedrooms, baths: property.bathrooms,
+    location: property.locality, city: property.city, priceLabel, size: property.size, beds: property.bedrooms ?? undefined, baths: property.bathrooms ?? undefined,
     amenities: property.amenities, description: property.description, lang,
   };
 
@@ -125,14 +127,11 @@ export function PropertyDetails({ id }: { id: string }) {
   const inputCls = "w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-xs text-ink outline-none transition focus:border-emerald-500";
   const facts = property ? [
     { label: "Property type", value: property.propertyType },
-    { label: "Size", value: property.size, Icon: Ruler },
-    property.bedrooms ? { label: "Bedrooms", value: String(property.bedrooms), Icon: BedDouble } : null,
-    property.bathrooms ? { label: "Bathrooms", value: String(property.bathrooms), Icon: Bath } : null,
     { label: "City", value: property.city },
     { label: "Locality", value: property.locality },
     { label: "Listing", value: rent ? "For rent" : "For sale" },
     property.referenceCode ? { label: "Property ID", value: property.referenceCode } : null,
-  ].filter(Boolean) as { label: string; value: string; Icon?: typeof Ruler }[] : [];
+  ].filter((fact) => fact !== null) : [];
 
   return (
     <main className="min-h-screen bg-paper font-body text-ink">
@@ -224,10 +223,11 @@ export function PropertyDetails({ id }: { id: string }) {
 
               <motion.section initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }} className="rounded-3xl border border-stone-200/70 bg-white p-6 shadow-card sm:p-8">
                 <h2 className="font-serif text-2xl font-semibold text-forest">Property details</h2>
-                <motion.dl variants={container(0.06)} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-40px" }} className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                  {facts.map(({ label, value, Icon }) => (
-                    <motion.div variants={fadeUp} key={label} className="rounded-2xl bg-emerald-50/60 p-3.5">
-                      <dt className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[.12em] text-emerald-700">{Icon && <Icon size={12} />}{label}</dt>
+                <div className="mt-5"><PropertyFacts type={property.propertyType} size={property.size} specs={property} title={property.title} detailed /></div>
+                <motion.dl variants={container(0.06)} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-40px" }} className="mt-5 grid grid-cols-2 gap-3 border-t border-stone-100 pt-4 sm:grid-cols-3">
+                  {facts.map(({ label, value }) => (
+                    <motion.div variants={fadeUp} key={label} className="min-w-0">
+                      <dt className="text-[10px] font-medium text-muted">{label}</dt>
                       <dd className="mt-1 text-xs font-semibold text-ink">{value}</dd>
                     </motion.div>
                   ))}

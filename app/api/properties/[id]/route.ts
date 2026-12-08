@@ -7,6 +7,7 @@ import { errorJson, handleApiError, json, readJson } from "@/lib/http";
 import { isValidId } from "@/lib/ids";
 import { checkSameOrigin } from "@/lib/security";
 import { Property } from "@/models/Property";
+import { propertySpecShape } from "@/lib/property-spec-schema";
 import { z } from "zod";
 
 export const runtime = "nodejs";
@@ -31,6 +32,8 @@ export async function GET(_request: Request, context: Context) {
 }
 
 const updateSchema = z.object({
+  ...propertySpecShape,
+  size: z.string().trim().min(2).max(40).optional(),
   status: z.enum(["pending", "approved", "rejected", "archived"]).optional(),
   featured: z.boolean().optional(),
   description: z.string().trim().max(3000).optional(),

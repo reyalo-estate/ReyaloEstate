@@ -5,6 +5,7 @@ import { errorJson, handleApiError, json } from "@/lib/http";
 import { checkSameOrigin, rateLimit } from "@/lib/security";
 import { referenceCode } from "@/lib/refs";
 import { Property } from "@/models/Property";
+import { propertySpecShape } from "@/lib/property-spec-schema";
 import { z } from "zod";
 
 export const runtime = "nodejs";
@@ -45,12 +46,14 @@ export async function GET(request: Request) {
 }
 
 const submissionSchema = z.object({
+  ...propertySpecShape,
   listingType: z.enum(["sell", "rent"]),
   propertyType: z.string().trim().min(2).max(60),
   city: z.enum(["Ghazipur", "Varanasi", "Lucknow"]),
   locality: z.string().trim().min(2).max(120),
   expectedPrice: z.coerce.number().positive().max(10_000_000_000),
   size: z.string().trim().min(2).max(40),
+  description: z.string().trim().max(3000).optional(),
   ownerName: z.string().trim().min(2).max(100),
   ownerPhone: z.string().trim().regex(/^[0-9+()\s-]{10,25}$/),
   ownerEmail: z.union([z.string().trim().email().max(160), z.literal("")]).optional(),

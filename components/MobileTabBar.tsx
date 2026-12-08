@@ -3,18 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { BookOpen, Building2, Home, KeyRound, Tag } from "lucide-react";
+import { Building2, Home, KeyRound, ShieldCheck, Tag } from "lucide-react";
 
-type Props = { onSell?: () => void; storyHref?: string };
+type Props = { onSell?: () => void };
 
-export function MobileTabBar({ onSell, storyHref = "/about-us" }: Props) {
+export function MobileTabBar({ onSell }: Props) {
   const pathname = usePathname();
   const items = [
     { label: "Home", href: "/", Icon: Home },
     { label: "Buy", href: "/buy", Icon: Building2 },
     { label: "Rent", href: "/rent", Icon: KeyRound },
     { label: "Sell", href: "/#sell", Icon: Tag, onClick: onSell },
-    { label: "Our story", href: storyHref, Icon: BookOpen },
+    { label: "Admin Panel", href: "/admin", Icon: ShieldCheck },
   ];
   const base = "relative flex h-full w-full flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-light";
 
