@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
+import { CreatorCredit } from "@/components/SiteFooter";
 import { FaEnvelope, FaPhoneAlt } from "react-icons/fa";
 import { FloatingContact } from "@/components/FloatingContact";
 import { SiteControls, useLanguage } from "@/components/LanguageProvider";
@@ -749,7 +750,7 @@ export default function Home() {
         </Reveal>
         <div className="relative mx-auto flex max-w-7xl flex-col justify-between gap-3 border-t border-white/10 py-5 text-[9px] text-white/50 sm:flex-row sm:items-center">
           <span>{content.copyrightText}</span>
-          <div className="flex gap-5"><a href="/privacy-policy">Privacy</a><a href="/terms-and-conditions">Terms</a><span>Uttar Pradesh, India</span></div>
+          <CreatorCredit />
         </div>
       </footer>
 

@@ -57,8 +57,16 @@ export function SiteFooter() {
       </div>
       <div className="mx-auto flex max-w-7xl flex-col justify-between gap-3 border-t border-white/10 py-4 text-[8px] text-white/45 sm:flex-row sm:items-center">
         <span>{content.copyrightText}</span>
-        <span>Uttar Pradesh, India</span>
+        <CreatorCredit />
       </div>
     </footer>
+  );
+}
+
+export function CreatorCredit() {
+  return (
+    <span className="text-xs text-white/70">
+      Created by <a className="text-gold-light hover:underline" href="https://dizibrandmedia.com/" target="_blank" rel="noopener noreferrer">Dizibrand Media</a>
+    </span>
   );
 }
