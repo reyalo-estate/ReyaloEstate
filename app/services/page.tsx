@@ -1,13 +1,13 @@
+import { PageGraph } from "@/components/StructuredData";
+import { pageMeta } from "@/lib/seo";
 import { InfoPage } from "@/components/InfoPage";
 
-export const metadata = {
-  title: "Our Services | Reyalo Estate",
-  description:
-    "Explore Reyalo Estate services: buying homes and plots, finding rentals, listing properties with photos and video, guided site visits, and local documentation support.",
-};
+export const metadata = pageMeta("/services", "Our Services | Reyalo Estate", "Explore Reyalo Estate services: buying homes and plots, finding rentals, listing properties with photos and video, guided site visits, and local documentation support.");
 
 export default function ServicesPage() {
   return (
+    <>
+    <PageGraph path="/services" name="Our Services" type="WebPage" />
     <InfoPage
       image="/images/house-corner.webp"
       cardImages={[
@@ -95,5 +95,6 @@ export default function ServicesPage() {
         },
       ]}
     />
+    </>
   );
 }

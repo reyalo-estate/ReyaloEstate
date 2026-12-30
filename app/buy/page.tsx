@@ -1,4 +1,3 @@
-import { ListingSearchPage } from "@/components/ListingSearchPage";
-
-export const metadata = { title: "Buy property | Reyalo Estate", description: "Find homes, plots and commercial properties across Uttar Pradesh." };
-export default function BuyPage() { return <ListingSearchPage mode="buy" />; }
+import { ListingRoute, listingMeta } from "@/components/ListingRoute";
+export const generateMetadata = () => listingMeta("buy");
+export default function Page() { return <ListingRoute mode="buy" />; }

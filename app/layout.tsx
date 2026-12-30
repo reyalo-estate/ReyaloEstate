@@ -4,16 +4,29 @@ import { MotionProvider, ScrollProgress } from "@/components/motion";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { LeadPopup } from "@/components/LeadPopup";
 import { SiteContentProvider } from "@/components/SiteContentProvider";
+import { StructuredData } from "@/components/StructuredData";
+import { absolute, cities, origin } from "@/lib/seo";
+import { siteContent } from "@/lib/public-listings";
 
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  title: "Reyalo Estate | Find a place that feels like yours",
-  description: "Thoughtfully selected homes, land and commercial spaces across Ghazipur, Varanasi and Lucknow.",
-  icons: { icon: "/logo-icon.webp" },
+  metadataBase: new URL(origin),
+  title: "Reyalo Estate",
+  icons: { icon: "/logo.webp" },
+  robots: { googleBot: { "max-image-preview": "large" } },
 };
-
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body><SiteContentProvider><LanguageProvider><MotionProvider><ScrollProgress />{children}<LeadPopup /></MotionProvider></LanguageProvider></SiteContentProvider></body></html>;
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const content = await siteContent();
+  const agency = origin + "/#agency";
+  return <html lang="en-IN"><body>
+    {content && <StructuredData data={{ "@graph": [
+      { "@type":"RealEstateAgent", "@id":agency, name:content.brandName, url:origin,
+        logo:absolute(content.logoUrl || "/logo.webp"), telephone:content.contactPhone, email:content.contactEmail,
+        areaServed:cities.map(name => ({"@type":"City",name,containedInPlace:{"@type":"State", name:"Uttar Pradesh"}})) },
+      { "@type":"WebSite", "@id":origin + "/#website", url:origin, name:content.brandName, publisher:{"@id":agency}, inLanguage:"en-IN" },
+    ] }} />}
+    <SiteContentProvider initial={content}><LanguageProvider><MotionProvider><ScrollProgress />{children}<LeadPopup /></MotionProvider></LanguageProvider></SiteContentProvider>
+  </body></html>;
 }

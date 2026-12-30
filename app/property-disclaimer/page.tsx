@@ -1,13 +1,13 @@
+import { PageGraph } from "@/components/StructuredData";
+import { pageMeta } from "@/lib/seo";
 import { InfoPage } from "@/components/InfoPage";
 
-export const metadata = {
-  title: "Property Disclaimer | Reyalo Estate",
-  description:
-    "Important disclaimer on property listings, measurements, RERA & title verification, media, and independent due diligence.",
-};
+export const metadata = pageMeta("/property-disclaimer", "Property Disclaimer | Reyalo Estate", "Important disclaimer on property listings, measurements, RERA & title verification, media, and independent due diligence.");
 
 export default function PropertyDisclaimerPage() {
   return (
+    <>
+    <PageGraph path="/property-disclaimer" name="Property Disclaimer" type="WebPage" />
     <InfoPage
       eyebrow="Property disclaimer"
       lastUpdated="Last updated: December 2026"
@@ -80,5 +80,6 @@ export default function PropertyDisclaimerPage() {
         },
       ]}
     />
+    </>
   );
 }

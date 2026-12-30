@@ -1,13 +1,13 @@
+import { PageGraph } from "@/components/StructuredData";
+import { pageMeta } from "@/lib/seo";
 import { InfoPage } from "@/components/InfoPage";
 
-export const metadata = {
-  title: "About Us | Reyalo Estate",
-  description:
-    "Learn about Reyalo Estate — a local real-estate team serving Ghazipur, Varanasi, and Lucknow with verified listings, transparent guidance, and personal support.",
-};
+export const metadata = pageMeta("/about-us", "About Us | Reyalo Estate", "Learn about Reyalo Estate — a local real-estate team serving Ghazipur, Varanasi, and Lucknow with verified listings, transparent guidance, and personal support.");
 
 export default function AboutUsPage() {
   return (
+    <>
+    <PageGraph path="/about-us" name="About Us" type="AboutPage" />
     <InfoPage
       image="/images/about-team.webp"
       cardImages={[
@@ -74,5 +74,6 @@ export default function AboutUsPage() {
         },
       ]}
     />
+    </>
   );
 }

@@ -49,23 +49,31 @@ function SkeletonCard() {
   return <div className="overflow-hidden rounded-3xl border border-stone-200 bg-white"><div className="h-56 animate-pulse motion-reduce:animate-none bg-gradient-to-r from-emerald-50 via-stone-100 to-emerald-50" /><div className="space-y-3 p-5"><div className="h-5 w-28 animate-pulse motion-reduce:animate-none rounded-full bg-emerald-100" /><div className="h-5 w-4/5 animate-pulse motion-reduce:animate-none rounded-full bg-stone-100" /><div className="h-3 w-2/3 animate-pulse motion-reduce:animate-none rounded-full bg-stone-100" /><div className="h-3 w-full animate-pulse motion-reduce:animate-none rounded-full bg-stone-100" /></div></div>;
 }
 
-export function ListingSearchPage({ mode }: { mode: "buy" | "rent" }) {
+export function ListingSearchPage({ mode, initial, initialCity = "All cities" }: { mode: "buy" | "rent"; initialCity?: string; initial: {items: import("@/lib/demo-properties").PropertyRecord[]; more: boolean} | null }) {
   const { lang } = useLanguage();
   const isRent = mode === "rent";
   const [query, setQuery] = useState("");
-  const [city, setCity] = useState("All cities");
+  const [city, setCity] = useState(initialCity);
   const [type, setType] = useState("All property types");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
-  const [listings, setListings] = useState<Listing[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [hasMore, setHasMore] = useState(initial?.more ?? false);
+  const [listings, setListings] = useState<Listing[]>(() => initial?.items.map(item => normalize(item, isRent)) ?? []);
+  const [loading, setLoading] = useState(!initial);
   const [usingExamples, setUsingExamples] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (initial && page === 1 && city === initialCity && !query && !minPrice && !maxPrice && type === "All property types" && sort === "newest") {
+      setListings(initial.items.map(item => normalize(item, isRent)));
+      setHasMore(initial.more);
+      setLoading(false);
+      setUsingExamples(false);
+      setError("");
+      return;
+    }
     const controller = new AbortController();
     let active = true;
     const timer = window.setTimeout(async () => {
@@ -101,7 +109,7 @@ export function ListingSearchPage({ mode }: { mode: "buy" | "rent" }) {
       }
     }, 220);
     return () => { active = false; window.clearTimeout(timer); controller.abort(); };
-  }, [isRent, query, city, type, minPrice, maxPrice, sort, page]);
+  }, [initial, initialCity, isRent, query, city, type, minPrice, maxPrice, sort, page]);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();

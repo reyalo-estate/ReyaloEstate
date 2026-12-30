@@ -1,13 +1,13 @@
+import { PageGraph } from "@/components/StructuredData";
+import { pageMeta } from "@/lib/seo";
 import { InfoPage } from "@/components/InfoPage";
 
-export const metadata = {
-  title: "Privacy Policy | Reyalo Estate",
-  description:
-    "How Reyalo Estate collects, uses, stores, and protects personal information, property media, enquiries, and visit requests.",
-};
+export const metadata = pageMeta("/privacy-policy", "Privacy Policy | Reyalo Estate", "How Reyalo Estate collects, uses, stores, and protects personal information, property media, enquiries, and visit requests.");
 
 export default function PrivacyPolicyPage() {
   return (
+    <>
+    <PageGraph path="/privacy-policy" name="Privacy Policy" type="WebPage" />
     <InfoPage
       eyebrow="Privacy policy"
       lastUpdated="Last updated: December 2026"
@@ -95,5 +95,6 @@ export default function PrivacyPolicyPage() {
         },
       ]}
     />
+    </>
   );
 }

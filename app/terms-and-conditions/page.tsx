@@ -1,13 +1,13 @@
+import { PageGraph } from "@/components/StructuredData";
+import { pageMeta } from "@/lib/seo";
 import { InfoPage } from "@/components/InfoPage";
 
-export const metadata = {
-  title: "Terms & Conditions | Reyalo Estate",
-  description:
-    "Terms of use governing property search, owner submissions, site visit requests, and services on Reyalo Estate.",
-};
+export const metadata = pageMeta("/terms-and-conditions", "Terms & Conditions | Reyalo Estate", "Terms of use governing property search, owner submissions, site visit requests, and services on Reyalo Estate.");
 
 export default function TermsPage() {
   return (
+    <>
+    <PageGraph path="/terms-and-conditions" name="Terms & Conditions" type="WebPage" />
     <InfoPage
       eyebrow="Terms & conditions"
       lastUpdated="Last updated: December 2026"
@@ -88,5 +88,6 @@ export default function TermsPage() {
         },
       ]}
     />
+    </>
   );
 }

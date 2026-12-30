@@ -1,3 +1,5 @@
+import { PageGraph } from "@/components/StructuredData";
+import { pageMeta } from "@/lib/seo";
 import { ContactForm } from "@/components/ContactForm";
 import { ContactDetails } from "@/components/ContactDetails";
 import { FloatingContact } from "@/components/FloatingContact";
@@ -6,10 +8,12 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SocialLinks } from "@/components/SocialLinks";
 
-export const metadata = { title: "Contact | Reyalo Estate" };
+export const metadata = pageMeta("/contact", "Contact Reyalo Estate | Property Enquiries", "Contact Reyalo Estate about buying, renting, listing a property or arranging a site visit in Ghazipur, Varanasi or Lucknow.");
 
 export default function ContactPage() {
   return (
+    <>
+    <PageGraph path="/contact" name="Contact Reyalo Estate" type="ContactPage" />
     <main className="min-h-screen overflow-x-clip bg-[#f4efe2] font-body text-ink">
       <SiteHeader />
       <section className="mx-auto grid w-[90%] max-w-6xl gap-12 py-14 lg:grid-cols-2 lg:gap-24 lg:py-24">
@@ -30,5 +34,6 @@ export default function ContactPage() {
       <SiteFooter />
       <FloatingContact />
     </main>
+    </>
   );
 }

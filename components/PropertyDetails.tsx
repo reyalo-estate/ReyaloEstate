@@ -16,7 +16,6 @@ import { formatPrice } from "@/lib/format-price";
 import { PropertyFacts } from "@/components/PropertySpecs";
 
 const FALLBACK_IMAGE = "/images/house-corner.webp";
-type LoadState = "loading" | "ready" | "missing";
 
 function SimilarCard({ item }: { item: PropertyRecord }) {
   const rent = item.listingType === "rent";
@@ -33,10 +32,9 @@ function SimilarCard({ item }: { item: PropertyRecord }) {
   );
 }
 
-export function PropertyDetails({ id }: { id: string }) {
+export function PropertyDetails({ property }: { property: PropertyRecord | null }) {
   const { lang } = useLanguage();
-  const [property, setProperty] = useState<PropertyRecord | null>(null);
-  const [state, setState] = useState<LoadState>("loading");
+  const state = property ? "ready" : "missing";
   const [similar, setSimilar] = useState<PropertyRecord[]>([]);
   const [active, setActive] = useState(0);
   const [pageUrl, setPageUrl] = useState("");
@@ -45,31 +43,10 @@ export function PropertyDetails({ id }: { id: string }) {
   const [visitError, setVisitError] = useState("");
   const [visitRef, setVisitRef] = useState("");
 
-  useEffect(() => { setPageUrl(window.location.href); }, [id]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setState("loading"); setActive(0); setVisitRef(""); setVisitError("");
-    async function load() {
-      const demo = demoProperties.find((item) => item._id === id);
-      if (demo) { setProperty(demo); setState("ready"); return; }
-      try {
-        const response = await fetch(`/api/properties/${encodeURIComponent(id)}`, { signal: controller.signal, cache: "no-store" });
-        const result = await response.json();
-        if (!response.ok || !result.success) { setState("missing"); return; }
-        setProperty(result.data as PropertyRecord);
-        setState("ready");
-      } catch {
-        if (!controller.signal.aborted) setState("missing");
-      }
-    }
-    load();
-    return () => controller.abort();
-  }, [id]);
+  useEffect(() => { setPageUrl(window.location.href); }, []);
 
   useEffect(() => {
     if (!property) return;
-    document.title = `${property.title} | Reyalo Estate`;
     const controller = new AbortController();
     const fallback = demoProperties.filter((item) => item._id !== property._id && item.listingType === property.listingType);
     if (property._id.startsWith("demo-")) { setSimilar(fallback.slice(0, 3)); return; }
@@ -139,13 +116,6 @@ export function PropertyDetails({ id }: { id: string }) {
       <div className="mx-auto w-[92%] max-w-6xl py-6 md:py-10">
         <Link href={backHref} className="inline-flex items-center gap-2 text-xs font-semibold text-forest transition hover:text-emerald-700"><ArrowLeft size={15} /> Back to {rent ? "rentals" : "properties for sale"}</Link>
 
-        {state === "loading" && (
-          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-            <div className="h-72 animate-pulse motion-reduce:animate-none rounded-3xl bg-emerald-50 md:h-[430px]" />
-            <div className="h-72 animate-pulse motion-reduce:animate-none rounded-3xl bg-stone-100" />
-          </div>
-        )}
-
         {state === "missing" && (
           <div className="mt-8 rounded-3xl bg-emerald-50 px-5 py-16 text-center">
             <h1 className="font-serif text-3xl text-forest">This property is no longer available.</h1>
@@ -180,7 +150,7 @@ export function PropertyDetails({ id }: { id: string }) {
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                         src={currentMedia.url}
-                        alt={`${property.title} - photo ${active + 1}`}
+                        fetchPriority="high" alt={`${property.title} - photo ${active + 1}`}
                       />
                     </AnimatePresence>
                   )}

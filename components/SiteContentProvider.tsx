@@ -9,10 +9,11 @@ export function useSiteContent() {
   return useContext(SiteContentContext);
 }
 
-export function SiteContentProvider({ children }: { children: ReactNode }) {
-  const [content, setContent] = useState<SiteContentData>(defaultSiteContent);
+export function SiteContentProvider({ children, initial }: { children: ReactNode; initial: SiteContentData | null }) {
+  const [content, setContent] = useState<SiteContentData>(initial ?? defaultSiteContent);
 
   useEffect(() => {
+    if (initial) return;
     let active = true;
     fetch("/api/content", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
@@ -25,7 +26,7 @@ export function SiteContentProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [initial]);
 
   return <SiteContentContext.Provider value={content}>{children}</SiteContentContext.Provider>;
 }
